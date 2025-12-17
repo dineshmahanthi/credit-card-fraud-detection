@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.997964,
+  "precision": 0.452128,
+  "recall": 0.867347,
+  "f1_score": 0.594406,
+  "roc_auc": 0.981688,
+  "pr_auc": 0.815368,
+  "true_positives": 85,
+  "true_negatives": 56761,
+  "false_positives": 103,
+  "false_negatives": 13,
+  "specificity": 0.998189,
+  "fpr": 0.001811,
+  "model_name": "Random Forest"
+}

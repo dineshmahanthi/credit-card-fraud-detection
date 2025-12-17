@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Fraud Detection</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: #1a1a2e; 
+            min-height: 100vh; 
+            padding: 20px;
+            color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        h1 { 
+            color: white; 
+            text-align: center; 
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .card h2 {
+            color: #2563eb;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .btn-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        
+        .btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover { transform: scale(1.02); }
+        
+        .btn-green { background: #10b981; color: white; }
+        .btn-green:hover { background: #059669; }
+        
+        .btn-red { background: #ef4444; color: white; }
+        .btn-red:hover { background: #dc2626; }
+        
+        .btn-blue { background: #2563eb; color: white; }
+        .btn-blue:hover { background: #1d4ed8; }
+        
+        .btn-gray { background: #6b7280; color: white; }
+        .btn-gray:hover { background: #4b5563; }
+        
+        .form-group { margin-bottom: 15px; }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .v-section {
+            background: #f3f4f6;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .v-section h3 {
+            margin-bottom: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .v-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .v-input {
+            text-align: center;
+        }
+        
+        .v-input label {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 3px;
+        }
+        
+        .v-input input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        /* Result Styles */
+        #result-area {
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .waiting {
+            text-align: center;
+            color: #999;
+        }
+        
+        .waiting i { font-size: 60px; margin-bottom: 15px; }
+        
+        .result-box {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+        }
+        
+        .result-box.safe { background: #d1fae5; }
+        .result-box.fraud { background: #fee2e2; }
+        
+        .result-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 50px;
+        }
+        
+        .result-icon.safe { background: #10b981; color: white; }
+        .result-icon.fraud { background: #ef4444; color: white; }
+        
+        .result-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-title.safe { color: #059669; }
+        .result-title.fraud { color: #dc2626; }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .stat-value { font-size: 20px; font-weight: bold; }
+        .stat-label { font-size: 12px; color: #666; }
+        
+        /* Loading */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loading.show { display: flex; }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #fff;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stats-card .num { font-size: 36px; font-weight: bold; }
+        .stats-card .num.blue { color: #2563eb; }
+        .stats-card .num.green { color: #10b981; }
+        .stats-card .num.red { color: #ef4444; }
+        .stats-card .label { color: #666; font-size: 14px; }
+        
+        @media (max-width: 800px) {
+            .grid { grid-template-columns: 1fr; }
+            .v-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Credit Card Fraud Detection System</h1>
+        
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stats-card">
+                <div class="num blue" id="total-count">0</div>
+                <div class="label">Total Analyzed</div>
+            </div>
+            <div class="stats-card">
+                <div class="num green" id="safe-count">0</div>
+                <div class="label">Safe Transactions</div>
+            </div>
+            <div class="stats-card">
+                <div class="num red" id="fraud-count">0</div>
+                <div class="label">Fraud Detected</div>
+            </div>
+        </div>
+        
+        <div class="grid">
+            <!-- Input Card -->
+            <div class="card">
+                <h2>📝 Enter Transaction Data</h2>
+                
+                <!-- Sample Buttons -->
+                <div class="btn-row">
+                    <button class="btn btn-green" id="btn-safe">✓ Load Safe Sample</button>
+                    <button class="btn btn-red" id="btn-fraud">⚠ Load Fraud Sample</button>
+                </div>
+                
+                <!-- Main Inputs -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>💰 Amount (₹)</label>
+                        <input type="number" id="amount" placeholder="Enter amount in Rupees" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>⏱️ Time (seconds)</label>
+                        <input type="number" id="time" placeholder="0" value="0">
+                    </div>
+                </div>
+                
+                <!-- V Features -->
+                <div class="v-section">
+                    <h3>🔧 PCA Features (V1-V28) - Advanced</h3>
+                    <div class="v-grid" id="v-inputs"></div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="btn-row">
+                    <button class="btn btn-gray" id="btn-reset">🔄 Reset</button>
+                    <button class="btn btn-blue" id="btn-analyze">🔍 Analyze Transaction</button>
+                </div>
+            </div>
+            
+            <!-- Result Card -->
+            <div class="card">
+                <h2>📊 Analysis Result</h2>
+                <div id="result-area">
+                    <div class="waiting">
+                        <div style="font-size: 60px;">👆</div>
+                        <p>Enter data and click<br><strong>"Analyze Transaction"</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Transaction History Section -->
+        <div class="card" style="margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>📋 Transaction History</h2>
+                <div>
+                    <button class="btn btn-green" id="btn-download" style="margin-right: 10px;">📥 Download CSV</button>
+                    <button class="btn btn-gray" id="btn-refresh">🔄 Refresh</button>
+                    <button class="btn btn-red" id="btn-clear" style="margin-left: 10px;">🗑️ Clear History</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="history-table" style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                    <thead>
+                        <tr style="background: #f0f4f8; border-bottom: 2px solid #ddd;">
+                            <th style="padding: 12px; text-align: left;">Time</th>
+                            <th style="padding: 12px; text-align: left;">Transaction ID</th>
+                            <th style="padding: 12px; text-align: right;">Amount</th>
+                            <th style="padding: 12px; text-align: center;">Status</th>
+                            <th style="padding: 12px; text-align: center;">Fraud Prob</th>
+                            <th style="padding: 12px; text-align: center;">Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <tr><td colspan="6" style="padding: 30px; text-align: center; color: #888;">No transactions analyzed yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        // ============ COUNTERS ============
+        var totalCount = 0;
+        var safeCount = 0;
+        var fraudCount = 0;
+
+        // ============ CREATE V INPUTS ============
+        var vInputsHtml = '';
+        for (var i = 1; i <= 28; i++) {
+            vInputsHtml += '<div class="v-input">';
+            vInputsHtml += '<label>V' + i + '</label>';
+            vInputsHtml += '<input type="number" id="v' + i + '" value="0" step="any">';
+            vInputsHtml += '</div>';
+        }
+        document.getElementById('v-inputs').innerHTML = vInputsHtml;
+
+        // ============ SAMPLE DATA ============
+        var safeSample = {
+            amount: 15.99, time: 82450,
+            v: [1.31, 0.59, -0.67, 0.5, -0.3, 0.1, -0.2, 0.05, -0.1, 0.2,
+                1.0, 0.5, -0.3, -0.5, 0.1, -0.2, -0.3, 0.1, 0.05, -0.1,
+                0.2, -0.1, 0.05, -0.05, 0.1, -0.1, 0.05, 0.02]
+        };
+
+        var fraudSample = {
+            amount: 99.99, time: 28692,
+            v: [-2.31, 1.95, -1.61, 3.99, -0.52, -1.43, -2.54, 1.39, -2.77, -2.77,
+                3.20, -2.90, -0.60, -4.29, 0.39, -1.14, -2.83, -0.02, 0.42, 0.13,
+                0.52, -0.04, -0.47, 0.32, 0.04, 0.18, 0.26, -0.14]
+        };
+
+        // ============ LOAD SAFE SAMPLE ============
+        document.getElementById('btn-safe').onclick = function() {
+            document.getElementById('amount').value = safeSample.amount;
+            document.getElementById('time').value = safeSample.time;
+            for (var i = 0; i < 28; i++) {
+                document.getElementById('v' + (i + 1)).value = safeSample.v[i];
+            }
+            showMessage('✅ Safe sample loaded! Click Analyze to test.');
+        };
+
+        // ============ LOAD FRAUD SAMPLE ============
+        document.getElementById('btn-fraud').onclick = function() {
+            document.getElementById('amount').value = fraudSample.amount;
+            document.getElementById('time').value = fraudSample.time;
+            for (var i = 0; i < 28; i++) {
+                document.getElementById('v' + (i + 1)).value = fraudSample.v[i];
+            }
+            showMessage('⚠️ Fraud sample loaded! Click Analyze to test.');
+        };
+
+        // ============ RESET FORM ============
+        document.getElementById('btn-reset').onclick = function() {
+            document.getElementById('amount').value = '';
+            document.getElementById('time').value = '0';
+            for (var i = 1; i <= 28; i++) {
+                document.getElementById('v' + i).value = '0';
+            }
+            document.getElementById('result-area').innerHTML = 
+                '<div class="waiting"><div style="font-size: 60px;">👆</div><p>Enter data and click<br><strong>"Analyze Transaction"</strong></p></div>';
+            showMessage('🔄 Form reset!');
+        };
+
+        // ============ ANALYZE TRANSACTION ============
+        document.getElementById('btn-analyze').onclick = function() {
+            var amount = parseFloat(document.getElementById('amount').value);
+            
+            if (!amount || amount <= 0) {
+                showMessage('❌ Please enter a valid amount!');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+
+            // Collect data
+            var data = {
+                Amount: amount,
+                Time: parseFloat(document.getElementById('time').value) || 0
+            };
+            
+            for (var i = 1; i <= 28; i++) {
+                data['V' + i] = parseFloat(document.getElementById('v' + i).value) || 0;
+            }
+
+            // Send to API
+            var startTime = Date.now();
+            
+            fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(result) {
+                document.getElementById('loading').classList.remove('show');
+                var responseTime = Date.now() - startTime;
+                
+                if (result.success) {
+                    displayResult(result, responseTime);
+                } else {
+                    showMessage('❌ Error: ' + result.error);
+                }
+            })
+            .catch(function(error) {
+                document.getElementById('loading').classList.remove('show');
+                showMessage('❌ Connection error: ' + error.message);
+            });
+        };
+
+        // ============ DISPLAY RESULT ============
+        function displayResult(result, responseTime) {
+            var isFraud = result.is_fraud;
+            var fraudProb = (result.fraud_probability * 100).toFixed(2);
+            var safeProb = (result.legitimate_probability * 100).toFixed(2);
+            
+            // Update counters
+            totalCount++;
+            if (isFraud) {
+                fraudCount++;
+            } else {
+                safeCount++;
+            }
+            document.getElementById('total-count').textContent = totalCount;
+            document.getElementById('safe-count').textContent = safeCount;
+            document.getElementById('fraud-count').textContent = fraudCount;
+            
+            // Build result HTML
+            var html = '<div class="result-box ' + (isFraud ? 'fraud' : 'safe') + '">';
+            html += '<div class="result-icon ' + (isFraud ? 'fraud' : 'safe') + '">';
+            html += isFraud ? '⚠️' : '✓';
+            html += '</div>';
+            html += '<div class="result-title ' + (isFraud ? 'fraud' : 'safe') + '">';
+            html += isFraud ? 'FRAUD DETECTED!' : 'TRANSACTION SAFE';
+            html += '</div>';
+            html += '<p>' + (isFraud ? 'This transaction appears fraudulent' : 'No fraud detected') + '</p>';
+            html += '<div class="result-stats">';
+            html += '<div class="stat-box"><div class="stat-value">' + fraudProb + '%</div><div class="stat-label">Fraud Probability</div></div>';
+            html += '<div class="stat-box"><div class="stat-value">' + safeProb + '%</div><div class="stat-label">Safe Probability</div></div>';
+            html += '<div class="stat-box"><div class="stat-value">' + (result.risk_level || (isFraud ? 'HIGH' : 'LOW')) + '</div><div class="stat-label">Risk Level</div></div>';
+            html += '<div class="stat-box"><div class="stat-value">' + responseTime + 'ms</div><div class="stat-label">Response Time</div></div>';
+            html += '</div></div>';
+            
+            document.getElementById('result-area').innerHTML = html;
+            
+            // Refresh history table
+            loadHistory();
+        }
+
+        // ============ SHOW MESSAGE ============
+        function showMessage(msg) {
+            alert(msg);
+        }
+
+        // ============ HISTORY FUNCTIONS ============
+        function loadHistory() {
+            fetch('/api/history')
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    var tbody = document.getElementById('history-body');
+                    if (data.success && data.transactions && data.transactions.length > 0) {
+                        var html = '';
+                        data.transactions.forEach(function(tx) {
+                            var isFraud = tx.is_fraud === 'True' || tx.is_fraud === true;
+                            var statusColor = isFraud ? '#e74c3c' : '#27ae60';
+                            var statusText = isFraud ? '⚠️ FRAUD' : '✓ SAFE';
+                            var riskColor = tx.risk_level === 'HIGH' ? '#e74c3c' : 
+                                           tx.risk_level === 'MEDIUM' ? '#f39c12' : '#27ae60';
+                            
+                            html += '<tr style="border-bottom: 1px solid #eee;">';
+                            html += '<td style="padding: 10px;">' + tx.timestamp + '</td>';
+                            html += '<td style="padding: 10px; font-family: monospace;">' + tx.transaction_id + '</td>';
+                            html += '<td style="padding: 10px; text-align: right;">₹' + parseFloat(tx.amount).toFixed(2) + '</td>';
+                            html += '<td style="padding: 10px; text-align: center; color: ' + statusColor + '; font-weight: bold;">' + statusText + '</td>';
+                            html += '<td style="padding: 10px; text-align: center;">' + (parseFloat(tx.fraud_probability) * 100).toFixed(2) + '%</td>';
+                            html += '<td style="padding: 10px; text-align: center; color: ' + riskColor + '; font-weight: bold;">' + tx.risk_level + '</td>';
+                            html += '</tr>';
+                        });
+                        tbody.innerHTML = html;
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="6" style="padding: 30px; text-align: center; color: #888;">No transactions analyzed yet</td></tr>';
+                    }
+                })
+                .catch(function(error) {
+                    console.log('Error loading history:', error);
+                });
+        }
+
+        function downloadHistory() {
+            window.location.href = '/api/history/download';
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all transaction history?')) {
+                fetch('/api/history/clear', { method: 'POST' })
+                    .then(function(response) { return response.json(); })
+                    .then(function(data) {
+                        if (data.success) {
+                            loadHistory();
+                            totalCount = 0;
+                            safeCount = 0;
+                            fraudCount = 0;
+                            document.getElementById('total-count').textContent = '0';
+                            document.getElementById('safe-count').textContent = '0';
+                            document.getElementById('fraud-count').textContent = '0';
+                            alert('History cleared successfully!');
+                        }
+                    })
+                    .catch(function(error) {
+                        alert('Error clearing history: ' + error.message);
+                    });
+            }
+        }
+
+        // History button handlers
+        document.getElementById('btn-download').onclick = downloadHistory;
+        document.getElementById('btn-refresh').onclick = loadHistory;
+        document.getElementById('btn-clear').onclick = clearHistory;
+
+        // Load history on page load
+        loadHistory();
+
+        // ============ CHECK SERVER ============
+        fetch('/api/health')
+            .then(function(r) { return r.json(); })
+            .then(function(d) { console.log('Server OK:', d); })
+            .catch(function(e) { console.log('Server error:', e); });
+    </script>
+</body>
+</html>

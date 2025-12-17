@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.975159,
+  "precision": 0.057757,
+  "recall": 0.877551,
+  "f1_score": 0.108381,
+  "roc_auc": 0.981577,
+  "pr_auc": 0.824492,
+  "true_positives": 86,
+  "true_negatives": 55461,
+  "false_positives": 1403,
+  "false_negatives": 12,
+  "specificity": 0.975327,
+  "fpr": 0.024673,
+  "model_name": "XGBoost"
+}

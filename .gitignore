@@ -1,0 +1,40 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Data files (too large for git)
+data/raw/*.csv
+data/processed/*.csv
+
+# Large files (exceed GitHub 100MB limit)
+*.zip
+artifacts/predictions.csv
+
+# Model artifacts (can be regenerated)
+artifacts/models/*.joblib
+artifacts/models/*.pkl
+artifacts/plots/*.png
+artifacts/metrics/*.json
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
